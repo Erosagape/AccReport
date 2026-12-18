@@ -9,12 +9,12 @@
         dbSource = Request.QueryString("SRC")
     End If
     Dim sql As String = "select * from (
-	select b.AccMainCode,b.AccMainName,
-	case when sum(a.Debit)>sum(a.credit) then sum(a.Debit)-sum(a.Credit) else 0 end as Debit,
-	case when sum(a.Debit)<sum(a.credit) then sum(a.Credit)-sum(a.Debit) else 0 end as Credit
-	from vSum_Balance a
-	left join vMas_AccCode b on concat(substring(a.AccCode,1,4),'-00')=b.AccCode
-	group by b.AccMainCode,b.AccMainName
+select b.AccMainCode,b.AccMainName,
+case when sum(a.Debit)>sum(a.credit) then sum(a.Debit)-sum(a.Credit) else 0 end as Debit,
+case when sum(a.Debit)<sum(a.credit) then sum(a.Credit)-sum(a.Debit) else 0 end as Credit
+from vSum_Balance a
+left join vMas_AccCode b on concat(substring(a.AccCode,1,4),'-00')=b.AccCode
+group by b.AccMainCode,b.AccMainName
 ) t where Debit+Credit<>0
 order by 1"
     Dim obj = New AccReport.CUtil(ViewBag.WebIP, dbSource)
@@ -41,10 +41,10 @@ order by 1"
             sumLiability += Convert.ToDecimal(dr("Credit")) - Convert.ToDecimal(dr("Debit"))
         End If
     Next
-    sql = "select 
+    sql = "select
 isnull(sum(case when AccCode like '1130%' then Debit else 0 end),0) as SumAR,
 isnull(sum(case when AccCode like '2120%' then Credit else 0 end),0) as SumAP
-from vSum_Balance 
+from vSum_Balance
 where AccCode like '2120%' or AccCode like '1130%'"
     Dim dt2 As Data.DataTable = obj.GetDataFromSQL(sql)
     If dt2.Rows.Count > 0 Then
@@ -151,88 +151,6 @@ End Code
         chart.draw(data, options);
     }
 </script>
-<div class="row">
-    <div class="col-sm-6">
-        <table style="width:100%" class="table table-responsive table-bordered">
-            <thead>
-                <tr>
-                    <th>Account Code</th>
-                    <th>Account Name</th>
-                    <th>Debit</th>
-                    <th>Credit</th>
-                </tr>
-            </thead>
-            @If dt.Rows.Count > 0 Then
-                @For Each dr As System.Data.DataRow In dt.Rows
-                    @<tr>
-                        <td>@dr("AccMainCode")</td>
-                        <td>@dr("AccMainName")</td>
-                        <td style="text-align: right">@Convert.ToDecimal(dr("Debit")).ToString("N2")</td>
-                        <td style="text-align: right">@Convert.ToDecimal(dr("Credit")).ToString("N2")</td>
-                    </tr>
-                Next
-            End If
-        </table>
-    </div>
-    <div class="col-sm-6">
-        <div class="card">
-            <div class="card-header">
-                Performance Monthly
-            </div>
-            <div class="card-body" id="stackchart1"></div>
-        </div>        
-    </div>
-</div>
-<div class="row">
-    <div class="col-sm-4">        
-        <div class="card">
-            <div class="card-header">
-                Profit/Loss
-            </div>
-            <div class="card-body" id="piechart1"></div>
-        </div>        
-    </div>
-    <div class="col-sm-4">        
-        <div class="card">
-            <div class="card-header">
-                Asset/Liability
-            </div>
-            <div class="card-body" id="piechart2"></div>
-        </div>
-    </div>
-    <div class="col-sm-4">
-        <div class="card">
-            <div class="card-header">
-                Receivable/Payable
-            </div>
-            <div class="card-body" id="piechart3"></div>
-        </div>
-    </div>
-</div>
-<div Class="row">
-    <div Class="col-sm-4">
-        Date From
-        <br />
-        <input type="date" id="txtDateFrom" Class="form-control" />
-    </div>
-    <div Class="col-sm-4">
-        Date To
-        <br />
-        <input type="date" id="txtDateTo" Class="form-control" />
-    </div>
-    <div Class="col-sm-4">
-        Status:
-        <br />
-        <input type="text" id="txtStatus" Class="form-control" />
-    </div>
-</div>
-<div Class="row">
-    <div Class="col-sm-6">
-        Name:
-        <br />
-        <input type="text" id="txtPartyName" Class="form-control" />
-    </div>
-</div>
 <div Class="row">
     <div Class="col-sm-6">
         Report:
@@ -281,7 +199,89 @@ End Code
         </select>
     </div>
 </div>
+<div Class="row">
+    <div Class="col-sm-4">
+        Date From
+        <br />
+        <input type="date" id="txtDateFrom" Class="form-control" />
+    </div>
+    <div Class="col-sm-4">
+        Date To
+        <br />
+        <input type="date" id="txtDateTo" Class="form-control" />
+    </div>
+    <div Class="col-sm-4">
+        Status:
+        <br />
+        <input type="text" id="txtStatus" Class="form-control" />
+    </div>
+</div>
+<div Class="row">
+    <div Class="col-sm-6">
+        Name:
+        <br />
+        <input type="text" id="txtPartyName" Class="form-control" />
+    </div>
+</div>
 <input type="button" value="Print" class="btn btn-success" onclick="PrintReport()" />
+<div class="row">
+    <div class="col-sm-6">
+        <table style="width:100%" class="table table-responsive table-bordered">
+            <thead>
+                <tr>
+                    <th>Account Code</th>
+                    <th>Account Name</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                </tr>
+            </thead>
+            @If dt.Rows.Count > 0 Then
+                @For Each dr As System.Data.DataRow In dt.Rows
+                    @<tr>
+                        <td>@dr("AccMainCode")</td>
+                        <td>@dr("AccMainName")</td>
+                        <td style="text-align: right">@Convert.ToDecimal(dr("Debit")).ToString("N2")</td>
+                        <td style="text-align: right">@Convert.ToDecimal(dr("Credit")).ToString("N2")</td>
+                    </tr>
+                Next
+            End If
+        </table>
+    </div>
+    <div class="col-sm-6">
+        <div class="card">
+            <div class="card-header">
+                Performance Monthly
+            </div>
+            <div class="card-body" id="stackchart1"></div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-4">
+        <div class="card">
+            <div class="card-header">
+                Profit/Loss
+            </div>
+            <div class="card-body" id="piechart1"></div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card">
+            <div class="card-header">
+                Asset/Liability
+            </div>
+            <div class="card-body" id="piechart2"></div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card">
+            <div class="card-header">
+                Receivable/Payable
+            </div>
+            <div class="card-body" id="piechart3"></div>
+        </div>
+    </div>
+</div>
 <script type="text/javascript">
     function PrintReport() {
         let reportName = document.getElementById('cboReport').value;

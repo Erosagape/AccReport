@@ -8,7 +8,7 @@
     If Not Request.QueryString("DateFrom") Is Nothing Then
         dateFrom = Request.QueryString("DateFrom")
     End If
-    Dim dateTo = DateAdd("d", -1, New Date(DateTime.Now.Year, Now.Month + 1, 1))
+    Dim dateTo = DateAdd("m", 1, New Date(DateTime.Now.Year, Now.Month, 1)).AddDays(-1)
     If Not Request.QueryString("DateTo") Is Nothing Then
         dateTo = Request.QueryString("DateTo")
     End If

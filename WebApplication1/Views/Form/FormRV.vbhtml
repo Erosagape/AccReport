@@ -186,7 +186,12 @@ End Code
         </tbody>
         <tfoot>
             <tr style="background-color:lightyellow;font-weight:bold;">
-                <td colspan=@IIf(rptSum = False, "3", "2")> TOTAL</td>
+                @*<td colspan=@IIf(rptSum = False, "3", "2")> TOTAL</td>*@
+                <td colspan=@IIf(rptSum = False, "3", "2")>
+			<div style="display:flex; align-items:center;">
+        			<span>TOTAL</span>
+        			<label id="totalText" style="flex:1; text-align:center;"></label>
+    			</div></td>
                 <td Class="colnum">@totalDebit.ToString("#,###,##0.00")</td>
                 <td Class="colnum">@totalCredit.ToString("#,###,##0.00")</td>
             </tr>
@@ -252,3 +257,12 @@ End Code
         </tr>
     </table>
 End If
+
+<script src="~/Scripts/Util.js"></script>
+<script>
+     (function () {
+        var total = @totalDebit.ToString("0.00");
+        var text = CNumThai(total);
+        document.getElementById("totalText").innerText =text;
+     })();
+</script>

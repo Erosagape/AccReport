@@ -53,6 +53,7 @@ End Code
                 <option value="2" @IIf(filter = "2", "selected", "")>AJ-A / Advance Clearing</option>
                 <option value="3" @IIf(filter = "3", "selected", "")>AJ-C / Non-Advance Clearing</option>
                 <option value="4" @IIf(filter = "4", "selected", "")>PI / Billing Vender</option>
+                <option value="13" @IIf(filter = "13", "selected", "")>AJ-P / Billing Clearing</option>
                 <option value="5" @IIf(filter = "5", "selected", "")>PV-P / Billing Payment</option>
                 <option value="6" @IIf(filter = "6", "selected", "")>SI / Billing Customer</option>
                 <option value="7" @IIf(filter = "7", "selected", "")>RC- / Billing Receipt</option>
@@ -221,6 +222,51 @@ End Code
                 </thead>
                 <tbody>
                     @For Each dr As Data.DataRow In dt4.Rows
+                        sumDebit += dr("Debit")
+                        sumCredit += dr("Credit")
+                        @<tr>
+                            <td>@dr("AccCode")</td>
+                            <td>@dr("AccName")</td>
+                            <td style="text-align:right">@Convert.ToDecimal(dr("Debit")).ToString("N2")</td>
+                            <td style="text-align:right">@Convert.ToDecimal(dr("Credit")).ToString("N2")</td>
+                        </tr>
+                    Next
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">TOTAL</td>
+                        <td style="text-align:right;">
+                            @sumDebit.ToString("N2")
+                        </td>
+                        <td style="text-align:right;">
+                            @sumCredit.ToString("N2")
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    End If
+End Code
+@Code
+    If checkParam = 2 Or filter = "13" Then
+
+        Dim dt2 = obj.GetDataFromSQL(String.Format("EXEC dbo.Process_ClearExpenseFromBillPay '{0}','{1}'", datefrom, dateto))
+        msg = IIf(LANG = "TH", "AJ-P / ปิดค่าใช้จ่ายจากใบบันทึกค่าใช้จ่าย", "AJ-P / Billing Clearing")
+        sumDebit = 0
+        sumCredit = 0
+        @<div class="container">
+            <b>@msg</b>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Acc.Code</th>
+                        <th>Acc.Name</th>
+                        <th>Debit</th>
+                        <th>Credit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @For Each dr As Data.DataRow In dt2.Rows
                         sumDebit += dr("Debit")
                         sumCredit += dr("Credit")
                         @<tr>

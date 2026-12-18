@@ -180,7 +180,7 @@ End Code
     <tr>
         <td colspan="4" style="vertical-align:top">
             <div style="float:right">
-                เลขประจำตัวผู้เสียภาษี : <label id="txtTaxNumber1" style="text-decoration:underline">@TaxNumber1</label>
+                เลขประจำตัวผู้เสียภาษี : <label id="txtTaxNumber1" style="text-decoration:underline">@TaxNumber1</label> สาขา : <label id="txtBranch1" style="text-decoration:underline">@Branch1</label>
             </div>
             <b>ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</b>
             <p>ชื่อ <span><label id="txtTName1" style="text-decoration:underline">@TName1</label></span></p>
@@ -193,7 +193,7 @@ End Code
     <tr>
         <td colspan="4" style="vertical-align:top">
             <div style="float:right">
-                เลขประจำตัวผู้เสียภาษี : <label id="txtTaxNumber2" style="text-decoration:underline">@TaxNumber2</label>
+                เลขประจำตัวผู้เสียภาษี : <label id="txtTaxNumber2" style="text-decoration:underline">@TaxNumber2</label>  สาขา : <label id="txtBranch2" style="text-decoration:underline">@Branch2</label>
             </div>
             <b>กระทำแทนโดย</b>
             <p>ชื่อ <span><label id="txtTName2" style="text-decoration:underline">@TName2</label></span></p>
@@ -206,7 +206,7 @@ End Code
     <tr>
         <td colspan="4" style="vertical-align:top">
             <div style="float:right;">
-                เลขประจำตัวผู้เสียภาษี : <label id="txtTaxNumber3" style="text-decoration:underline">@TaxNumber3</label>
+                เลขประจำตัวผู้เสียภาษี : <label id="txtTaxNumber3" style="text-decoration:underline">@TaxNumber3</label> สาขา : <label id="txtBranch3" style="text-decoration:underline">@Branch3</label>
             </div>
             <b>ผู้ถูกหักภาษี ณ ที่จ่าย</b>
             <p>ชื่อ <span><label id="txtTName3" style="text-decoration:underline">@TName3</label></span></p>
@@ -532,5 +532,7 @@ End Code
 <script type="text/javascript">
     var tot = CNumThai(@TotalPayTax);
     document.getElementById('txtPayTaxMoney').textContent = tot;
-    
+    window.addEventListener("load", () => {
+        window.print();
+    });
 </script>

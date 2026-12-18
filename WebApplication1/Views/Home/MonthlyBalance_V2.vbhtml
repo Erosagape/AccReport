@@ -271,7 +271,7 @@ End Code
                             nov(1) += obj.GetDouble(dr("Cr_Nov"))
                             dec(0) += obj.GetDouble(dr("Dr_Dec"))
                             dec(1) += obj.GetDouble(dr("Cr_Dec"))
-                            If dr("AccCode").ToString().StartsWith("5") Then
+                            If dr("AccCode").ToString().StartsWith("5") Or dr("AccCode").ToString().StartsWith("6") Then
                                 jan(2) += obj.GetDouble(dr("Dr_Jan"))
                                 feb(2) += obj.GetDouble(dr("Dr_Feb"))
                                 mar(2) += obj.GetDouble(dr("Dr_Mar"))

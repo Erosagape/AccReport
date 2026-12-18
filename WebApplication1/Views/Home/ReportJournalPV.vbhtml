@@ -72,8 +72,25 @@ End Code
         padding-left: 2px;
     }
 </style>
-<div id="reportArea">
-    <h2>Report Journal - Cash Payment (สมุดรายวันจ่าย)</h2>
+<div id="reportArea">    
+    <h2 onclick="ShowCliteria()"><u>Report Journal - Cash Payment (สมุดรายวันจ่าย)</u></h2>
+    <b>Date From : @Convert.ToDateTime(dateFrom).ToString("dd/MM/yyyy") To : @Convert.ToDateTime(dateTo).ToString("dd/MM/yyyy")</b>
+    <div class="container-fluid" id="dvCliteria" style="display:none">
+        <div class="row">
+            <div class="col-sm-2">
+                Date From:<br />
+                <input type="date" id="txtDateFrom" value="@dateFrom.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                Date To:<br />
+                <input type="date" id="txtDateTo" value="@dateTo.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                <br />
+                <input type="button" id="btnSubmit" value="Print" onclick="PrintData()" class="btn btn-success" />
+            </div>
+        </div>
+    </div>
     @If dt.Rows.Count > 0 Then
         Dim desc As String = ""
         Dim sum1 As Decimal = 0
@@ -147,3 +164,19 @@ End Code
 </div>
 
 
+<script type="text/javascript">
+    function PrintData() {
+        var dateFrom = document.getElementById("txtDateFrom").value;
+        var dateTo = document.getElementById("txtDateTo").value;
+        var url = "?Form=ReportJournalPV&DB=@dbname&SRC=@dbSource&DateFrom=" + dateFrom + "&DateTo=" + dateTo;
+        window.location.href = url;
+    }
+    function ShowCliteria() {
+        var dv = document.getElementById("dvCliteria");
+        if (dv.style.display === "none") {
+            dv.style.display = "block";
+        } else {
+            dv.style.display = "none";
+        }
+    }
+</script>

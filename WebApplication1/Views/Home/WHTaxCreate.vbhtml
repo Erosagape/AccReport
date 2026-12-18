@@ -131,6 +131,6 @@ End Code
     var docno = '@docno';
     if (msg !== '') {
         alert(msg);
-        window.location.href = 'Form?Form=FormWHTax&SRC=@dbSource&DB=@dbname&Code=@docno';
+        window.location.href = window.location.pathname + '/Form?Form=FormWHTax&SRC=@dbSource&DB=@dbname&Code=@docno';
     }
 </script>

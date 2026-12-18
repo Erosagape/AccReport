@@ -18,6 +18,11 @@
     Dim companyId As Integer = 0
     If Not Request.QueryString("Company") Is Nothing Then
         companyId = Convert.ToInt16(Request.QueryString("Company"))
+    Else
+        dt = obj.GetDataFromSQL("SELECT * FROM [Mas_Company]")
+        If dt.Rows.Count > 0 Then
+            companyId = dt.Rows(0)("companyId")
+        End If
     End If
     Dim staffId As Integer = 0
     Dim positionId As Integer = 0

@@ -20,7 +20,10 @@
             form = Request.QueryString("Form")
         End If
     End If
-
+    Dim mode As Integer = 0
+    If Not Request.QueryString("Mode") Is Nothing Then
+        mode = Request.QueryString("Mode")
+    End If
     If ViewBag.User = "" And Request.Path.IndexOf("Login") < 0 Then
         If Request.Path.IndexOf("Form") > 0 Then
             form = "/" & Request.Url.Segments(1) & "/Form?Form=" & form
@@ -33,6 +36,7 @@
             Response.Redirect("~/Home/Login?LANG=TH&DB=" + dbName + "&SRC=" + dbSource & "&RedirectTo=" & form)
         End If
     End If
+    Dim obj = New AccReport.CUtil(ViewBag.WebIP, dbSource)
 End Code
 <!DOCTYPE html>
 <html>
@@ -202,12 +206,12 @@ End Code
                         <b> ข้อมูลมาตรฐานทั่วไป</b>
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="@Url.Content("~")?Form=Profile&DB=@dbName&SRC=@dbSource&lang=@lang"> ข้อมูลกิจการ</a>
+                                <a href="@Url.Content("~")?Form=HRMenu&DB=@dbName&SRC=@dbSource&lang=@lang"> ข้อมูลระบบบริหารงานบุคคล</a>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="@Url.Content("~")?Form=HRMenu&DB=@dbName&SRC=@dbSource&lang=@lang"> ข้อมูลระบบบริหารงานบุคคล</a>
+                                <a href="@Url.Content("~")?Form=Profile&DB=@dbName&SRC=@dbSource&lang=@lang"> ข้อมูลกิจการ</a>
                             </div>
                         </div>
                         <div class="row">
@@ -339,7 +343,12 @@ End Code
                         ประจำปี(ค.ศ) <br /><input type="number" id="txtPeriod" value="@DateTime.Now.Year" />
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="#" onclick="OpenForm('TrialBalance')">งบทดลอง (รายเดือน)</a>
+                                <a href="#" onclick="OpenForm('YearlyBalance')">งบทดลอง (รายปี)</a>
+                            </div>
+                        </div>
+                                        <div class="row">
+                            <div class="col-sm-12">
+                                <a href="#" onclick="OpenForm('TrialBalance')">งบทดลอง (ตามเดิอน)</a>
                             </div>
                         </div>
                         <div class="row">
@@ -354,12 +363,12 @@ End Code
                         </div>
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="#" onclick="OpenForm('ProfitLossDetail')">งบกำไรขาดทุน (รายละเอียด)</a>
+                                <a href="#" onclick="OpenForm('ProfitLoss_V2')">งบกำไรขาดทุน (รายละเอียด)</a>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="#" onclick="OpenForm('BalanceSheet')">งบแสดงสถานะทางการเงิน</a>
+                                <a href="#" onclick="OpenForm('BalanceSheet_V2')">งบแสดงสถานะทางการเงิน</a>
                             </div>
                         </div>
                         <div class="row">
@@ -375,6 +384,11 @@ End Code
                         <div class="row">
                             <div class="col-sm-12">
                                 <a href="#" onclick="OpenForm('ReportCompare','&TYPE=Q')">งบเปรียบเทียบตามไตรมาส</a>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <a href="#" onclick="OpenForm('ReportCompare','&TYPE=D')">งบเปรียบเทียบตามช่วงวันที่</a>
                             </div>
                         </div>
                     </div>
@@ -522,7 +536,12 @@ End Code
                         <input type="number" id="txtPeriod" value="@DateTime.Now.Year" />
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="#" onclick="OpenForm('TrialBalance')">Trial Balance (Monthly)</a>
+                                <a href="#" onclick="OpenForm('YearlyBalance')">Trial Balance (Yearly)</a>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <a href="#" onclick="OpenForm('TrialBalance')">Trial Balance (By Month)</a>
                             </div>
                         </div>
                         <div class="row">
@@ -537,12 +556,12 @@ End Code
                         </div>
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="#" onclick="OpenForm('ProfitLossDetail')">Profit and Loss (Detail)</a>
+                                <a href="#" onclick="OpenForm('ProfitLoss_V2')">Profit and Loss (Detail)</a>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-sm-12">
-                                <a href="#" onclick="OpenForm('BalanceSheet')">Balance Sheet</a>
+                                <a href="#" onclick="OpenForm('BalanceSheet_V2')">Balance Sheet</a>
                             </div>
                         </div>
                         <div class="row">
@@ -560,6 +579,11 @@ End Code
                                 <a href="#" onclick="OpenForm('ReportCompare','&TYPE=Q')">TB Compare by Quarter</a>
                             </div>
                         </div>
+                                        <div class="row">
+                            <div class="col-sm-12">
+                                <a href="#" onclick="OpenForm('ReportCompare','&TYPE=D')">TB Compare by Date</a>
+                            </div>
+                        </div>
                     </div>
                 End If
 
@@ -570,11 +594,10 @@ End Code
                 </div>
             </div>
             <div class="row">
-                &copy; @DateTime.Now.Year - Database = @dbSource
+                &copy; @DateTime.Now.Year - Database = @dbSource Connect =@obj.IsConnect()
             </div>
         </div>
     </div>
-
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
     @RenderSection("scripts", required:=False)

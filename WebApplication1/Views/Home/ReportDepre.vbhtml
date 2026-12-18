@@ -141,6 +141,7 @@ End Code
                     <th rowspan="2">TotalYears</th>
                     <th rowspan="2">TotalDays</th>
                     <th rowspan="2">Scrap Value</th>
+                    <th rowspan="2">Accumulated</th>
                     <th colspan="2">Depreciation (Calculated)</th>
                     <th colspan="2">Depreciation (Taxable)</th>
                     <th colspan="2">Depreciation (Non-Taxable)</th>
@@ -167,6 +168,7 @@ End Code
                     <th rowspan="2">จำนวนปี</th>
                     <th rowspan="2">จำนวนวัน</th>
                     <th rowspan="2">มูลค่าเศษ</th>
+                    <th rowspan="2">ค่าเสื่อมสะสม</th>
                     <th colspan="2">ค่าเสื่อม (ทางบัญชี)</th>
                     <th colspan="2">ค่าเสื่อม (ทางภาษี)</th>
                     <th colspan="2">ค่าเสื่อม (ต้องบวกกลับ)</th>
@@ -199,6 +201,7 @@ End Code
                             <td>@dr("TotalYears")</td>
                             <td>@dr("DaysTotal")</td>
                             <td style="text-align:right">@Convert.ToDecimal(dr("ScrapPrice")).ToString("F2")</td>
+                            <td style="text-align:right">@Convert.ToDecimal(dr("AccumulateDepre")).ToString("F2")</td>
                             <td style="text-align:right">@Convert.ToDecimal(dr("DepreYearly")).ToString("F2")</td>
                             <td style="text-align:right">@Convert.ToDecimal(dr("DeprePerDay")).ToString("F2")</td>
                             <td style="text-align:right">@Convert.ToDecimal(dr("DepreYearlyMax")).ToString("F2")</td>

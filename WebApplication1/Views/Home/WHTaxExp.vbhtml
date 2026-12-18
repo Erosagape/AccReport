@@ -94,7 +94,7 @@ group by h.TaxNumber1,Convert(numeric,'0'+h.Branch1),h.TaxNumber2,Convert(numeri
 select h.DocNo,h.TaxNumber3,Convert(numeric, '0' + h.Branch3) AS Branch3,MAX(h.TName3) AS TName3,
 CAST(d.PayRate AS DECIMAL(18, 2)) AS PayRate,d.PayDate,d.PayTaxDesc,h.PayTaxType,
 CAST(SUM(d.PayAmount) AS DECIMAL(18, 2)) AS PayAmount,
-CAST(SUM(d.PayTax) AS DECIMAL(18, 2)) AS PayTax
+CAST(SUM(d.PayTax) AS DECIMAL(18, 2)) AS PayTax,h.IDCard3,d.IncType
 ,MAX(dbo.ProcessAddressSingle(h.TAddress3)) as Address3
 FROM Acc_WHTax h
 inner JOIN Acc_WHTaxDetail d ON h.DocNo = d.DocNo
@@ -103,13 +103,13 @@ AND Month(h.DocDate) = {1}
 AND h.TaxNumber1 = '{2}'
 " & IIf(ty = "2", " AND h.TaxNumber2='" & ta & "' ", "") & "
 GROUP BY h.TaxNumber3,Convert(numeric, '0' + h.Branch3),h.DocNo,CAST(d.PayRate AS DECIMAL(18, 2)),
-d.PayDate,d.PayTaxDesc,h.PayTaxType,h.TAddress3"
+d.PayDate,d.PayTaxDesc,h.IDCard3,d.IncType,h.PayTaxType,h.TAddress3"
 
         End If
 
         Dim th = New AccReport.CUtil(ViewBag.WebIP, dbSource).GetDataFromSQL(String.Format(sqlH, yy, mm, tx))
         For Each rh As System.Data.DataRow In th.Rows
-            If frm <> "1" Then
+  
                 strHeader = "H" & "|"   '#1 HEADER
                 strHeader &= tr & "|"   '#2 รหัสผู้นำส่ง
                 If rh("TaxNumber2").ToString <> "" Then
@@ -121,42 +121,35 @@ d.PayDate,d.PayTaxDesc,h.PayTaxType,h.TAddress3"
                     strHeader &= CInt("0" & rh("Branch1").ToString).ToString("000000") & "|"    '#4 สาขาที่ผู้นำส่ง
                     strHeader &= "1" & "|"   '#5 ประเภทการนำส่ง (1=ผู้หักภาษี 2=ตัวแทน 3=ตัวกลาง 4=ยื่นรวม)
                 End If
-                If frm = "0" Then
-                    strHeader &= "PND1" & "|"   '#6 ประเภทแบบภาษี PND
-                End If
-                If frm = "1" Then
-                    strHeader &= "PND1A" & "|"   '#6 ประเภทแบบภาษี PND
-                End If
-                If frm = "7" Then
-                    strHeader &= "PND53" & "|"   '#6 ประเภทแบบภาษี PND
-                End If
-                If frm = "4" Then
-                    strHeader &= "PND3" & "|"   '#6 ประเภทแบบภาษี PND
-                End If
+
+            Select Case frm
+                Case "1" : strHeader &= "PND1|"
+                Case "2" : strHeader &= "PND1A|"
+                Case "3" : strHeader &= "PND2|"
+                Case "4" : strHeader &= "PND3|"
+                Case "7" : strHeader &= "PND53|"
+            End Select
+
                 strHeader &= rh("TaxNumber1").ToString & "|"    '#7 เลขประจำตัวผู้เสียภาษีอากรผู้มีหน้าที่หักภาษี
                 strHeader &= CInt("0" & rh("Branch1").ToString).ToString("000000") & "|"    '#8 สาขาที่ผู้มีหน้าที่หักภาษี
                 strHeader &= "สำนักงานใหญ่" & "|"    '#9 ชื่อแผนก/ส่วน/ฝ่าย (สํานักงานใหญ่ กรณีไม่ แยกนําส่งเป็นแผนก)
-                If CInt("0" & rh("TaxLawNo").ToString) = 1 Then
-                    strHeader &= "1" & "|"    '#10 มาตรา 3 เตรส
-                Else
-                    strHeader &= "0" & "|"    '#10 มาตรา 3 เตรส
-                End If
-                If CInt("0" & rh("TaxLawNo").ToString) = 2 Then
-                    strHeader &= "1" & "|"    '#11 มาตรา 48 ทวิ
-                Else
-                    strHeader &= "0" & "|"    '#11 มาตรา 48 ทวิ
-                End If
-                If CInt("0" & rh("TaxLawNo").ToString) = 3 Then
-                    strHeader &= "1" & "|"    '#12 มาตรา 50(3)(4)(5)
-                Else
-                    strHeader &= "0" & "|"    '#12 มาตรา 50(3)(4)(5)
-                End If
-                strHeader &= "0" & "|"    '#13 สถานะผู้ประกอบการรายใหญ่
-                If frm = "1" Then
-                    strHeader &= "00|"    '#14 เดือนภาษี
-                Else
-                    strHeader &= CInt("0" & mm).ToString("00") & "|"    '#14 เดือนภาษี
-                End If
+
+	     '#10-#12 มาตรา (ใส่เฉพาะ ภ.ง.ด.3 และ ภ.ง.ด.53 เท่านั้น)
+            If frm = "4" OrElse frm = "7" Then
+                Dim taxLawNo As Integer = CInt("0" & rh("TaxLawNo").ToString())
+                strHeader &= If(taxLawNo = 1, "1|", "0|")    '#10 มาตรา 3 เตรส
+                strHeader &= If(taxLawNo = 2, "1|", "0|")    '#11 มาตรา 48 ทวิ
+                strHeader &= If(taxLawNo = 3, "1|", "0|")    '#12 มาตรา 50(3)(4)(5)
+            End If
+
+            strHeader &= "0|"    '#13 สถานะผู้ประกอบการรายใหญ่
+
+           	 '#14 เดือนภาษี (ภ.ง.ด.1ก ใช้ 00)
+            If frm = "2" Then
+                strHeader &= "00|"
+            Else
+                strHeader &= CInt("0" & mm).ToString("00") & "|"
+            End If
 
                 strHeader &= CInt("0" & yy).ToString("0000") + 543 & "|"    '#15 ปีภาษี
                 strHeader &= "V" & "|"    '#16 ประเภทสาขา (V=สาขาภาษีมูลค่าเพิ่ม( S=สาขาภาษีธุรกิจเฉพาะ กรณีเป็นทั้งสอง ระบุ “V” กรณียื่นสื่อฯ ถ้าไม่มีค่าให้ระบุเป็น Null หรือ Pipe “|” ติดกัน)
@@ -169,9 +162,7 @@ d.PayDate,d.PayTaxDesc,h.PayTaxType,h.TAddress3"
                 strHeader &= "0.00" & "|"    '#23 จำนวนเงินโอนผ่านธนาคาร
                 strHeader &= tu & "|"    '#24 รหัส user
                 strHeader &= "1" & ""    '#25 ช่องทางการยื่นแบบ
-            Else
 
-            End If
 
             strDetail = ""
             Dim lastDoc = ""
@@ -195,57 +186,82 @@ d.PayDate,d.PayTaxDesc,h.PayTaxType,h.TAddress3"
                 strDetail &= "D" & "|"  '#1 DETAIL ต้องระบุเป็น D (ตัวพิมพ์ใหญ่)
                 strDetail &= rc & "|"  '#2 ลำดับที่
                 strDetail &= CInt("0" & rd("Branch3").ToString).ToString("000000") & "|"    '#3 สาขาผู้หักภาษี
-                If rd("TaxNumber3").ToString.Length = 13 Then
-                    strDetail &= rd("TaxNumber3").ToString() & "|"    '#4 เลขประจำตัวประชาชนผู้มีเงินได้
+
+                Dim taxNo3 As String = rd("TaxNumber3").ToString().Trim()
+                If taxNo3.Length = 13 Then
+                    strDetail &= taxNo3 & "|"    '#4 เลขประจำตัวประชาชนผู้มีเงินได้
+                    strDetail &= "0000000000|"    '#5 เลขประจำตัวผู้เสียภาษีอากรผู้มีเงินได้
                 Else
                     strDetail &= "|"    '#4 เลขประจำตัวประชาชนผู้มีเงินได้
+                    strDetail &= CInt("0" & taxNo3).ToString("0000000000") & "|"    '#5 เลขประจำตัวผู้เสียภาษีอากรผู้มีเงินได้
                 End If
-                If rd("TaxNumber3").ToString.Length < 13 Then
-                    strDetail &= CInt("0" & rd("TaxNumber3").ToString).ToString("0000000000") & "|"    '#5 เลขประจำตัวผู้เสียภาษีอากรผู้มีเงินได้
-                Else
-                    strDetail &= "0000000000|"    '#5 เลขประจำตัวผู้เสียภาษีอากรผู้มีเงินได้
+
+               	 ' เลขที่บัญชีเงินฝาก (เฉพาะ ภ.ง.ด.2)
+                If frm = "3" Then
+                    strDetail &= rd("IDCard3").ToString().Trim() & "|"
                 End If
-                If frm = "4" Then
-                    strDetail &= "-|"    '#6 คำนำหน้าชื่อ
-                End If
-                If frm = "7" Then
-                    strDetail &= "บริษัท|"    '#6 คำนำหน้าชื่อ
-                End If
-                If frm <> "1" Then
-                    strDetail &= rd("TName3").ToString().Replace("บริษัท", "").Trim() & "|"    '#7 ชื่อผู้มีเงินได้
-                    strDetail &= "|"    '#8 ชื่อสกุลผู้มีเงินได้
-                Else
-                    Dim nme = rd("TName3").ToString()
-                    Dim array = (nme & "   ").Split(" ")
-                    strDetail &= array(0) & "|"    '#6 คำนำหน้าชื่อ
-                    strDetail &= array(1) & "|"    '#7 ชื่อผู้มีเงินได้
-                    strDetail &= array(2) & "|"    '#8 ชื่อสกุลผู้มีเงินได้
-                End If
+
+		' คำนำหน้า ชื่อ นามสกุล (#6-#8)
+                Dim cleanName As String = rd("TName3").ToString().Replace("บริษัท", "").Trim()
+                Select Case frm
+                    Case "1", "2"    ' ภ.ง.ด.1 และ ภ.ง.ด.1ก: แยกคำนำหน้า ชื่อ นามสกุล
+                        Dim nameParts = (rd("TName3").ToString().Trim() & "   ").Split(" "c)
+                        strDetail &= nameParts(0) & "|"    '#6 คำนำหน้าชื่อ
+                        strDetail &= nameParts(1) & "|"    '#7 ชื่อผู้มีเงินได้
+                        strDetail &= nameParts(2) & "|"    '#8 ชื่อสกุลผู้มีเงินได้
+                    Case "3"         ' ภ.ง.ด.2
+                        strDetail &= "-|"
+                        strDetail &= "|"
+                        strDetail &= cleanName & "|"
+                    Case "7"         ' ภ.ง.ด.53
+                        strDetail &= "บริษัท|"
+                        strDetail &= cleanName & "|"
+                        strDetail &= "|"
+                    Case Else        ' ภ.ง.ด.3 ("4")
+                        strDetail &= "-|"
+                        strDetail &= cleanName & "|"
+                        strDetail &= "|"
+                End Select
+
                 strDetail &= pDate & "|"    '#9 วันเดือนปีที่จ่าย เงินได้รายการที่ 1
                 strDetail &= rd("PayRate").ToString() & "|"    '#10 อัตราภาษี
                 strDetail &= rd("PayAmount").ToString() & "|"    '#11 จำนวนเงินที่จ่าย
                 strDetail &= rd("PayTax").ToString() & "|"    '#12 จำนวนเงินภาษี
-                If frm = "1" Then
-                    strDetail &= "1|"    '#13 ประเภทเงินได้
-                Else
-                    strDetail &= rd("PayTaxDesc").ToString() & "|"    '#13 ประเภทเงินได้
-                End If
-                strDetail &= rd("PayTaxType").ToString() & "|"    '#14 เงื่อนไขการหักภาษี (1=หัก ณ ที่จ่าย, 2=ออกให้ตลอดไป, 3=ออกให้ครั้งเดียว ถ้าไม่มีค่าให้ระบุเป็น Null หรือ Pipe “|” ติดกัน)
-                If frm <> "1" Then
-                    strDetail &= "00000000|"    '#15 ข้อมูลเปล่าๆ รายการ 2
-                    strDetail &= "|"    '#16
-                    strDetail &= "|"    '#17
-                    strDetail &= "|"    '#18
-                    strDetail &= "|"    '#19
-                    strDetail &= "|"    '#20
 
-                    strDetail &= "00000000|"    '#21  ข้อมูลเปล่าๆ รายการ 3
-                    strDetail &= "|"    '#22
-                    strDetail &= "|"    '#23
-                    strDetail &= "|"    '#24
-                    strDetail &= "|"    '#25
-                    strDetail &= "|"    '#26
+               	 ' ประเภทเงินได้ (#13)
+                If frm = "1" OrElse frm = "2" Then
+                    strDetail &= "1|"
+		ElseIf frm = "3" Then
+    			Dim incTypePnd2 As String = "0"
+    			Select Case rd("IncType").ToString().Trim()
+        			Case "3"
+            				incTypePnd2 = "1"
+        			Case "4"
+            				incTypePnd2 = "2"
+        			Case "5", "6", "7", "8"
+            				incTypePnd2 = "3"
+        			Case "9", "10", "11"
+            				incTypePnd2 = "4"
+        			Case "12"
+            				incTypePnd2 = "5"
+        			Case "1", "2", "13", "14"
+            				incTypePnd2 = "0"
+        			Case Else
+            				incTypePnd2 = "0"
+    			End Select
+    			strDetail &= incTypePnd2 & "|"    '#14 ประเภทเงินได้ (ภ.ง.ด.2)
+		Else
+    			strDetail &= rd("PayTaxDesc").ToString() & "|"    '#13 ประเภทเงินได้ (ภ.ง.ด.3/53)
+		End If
+
+                strDetail &= rd("PayTaxType").ToString() & "|"    '#14 เงื่อนไขการหักภาษี (1=หัก ณ ที่จ่าย, 2=ออกให้ตลอดไป, 3=ออกให้ครั้งเดียว ถ้าไม่มีค่าให้ระบุเป็น Null หรือ Pipe “|” ติดกัน)
+
+               	 ' ช่องว่างรายการที่ 2 และ 3 (ใส่เฉพาะ ภ.ง.ด.3 และ ภ.ง.ด.53)
+                If frm = "4" OrElse frm = "7" Then
+                    strDetail &= "00000000|||||||"    '#15-#20 รายการ 2
+                    strDetail &= "00000000|||||||"    '#21-#26 รายการ 3
                 End If
+
                 strDetail &= rd("Address3").ToString()
 
                 'strDetail &= "|"    '#27 ชื่ออาคาร
@@ -272,16 +288,15 @@ d.PayDate,d.PayTaxDesc,h.PayTaxType,h.TAddress3"
         Response.Charset = "UTF-8"
         Response.Buffer = True
         Response.ContentType = "application/text"
-        Dim fname = ""
-        If frm = "7" Then
-            fname &= "53"
-        End If
-        If frm = "4" Then
-            fname &= "3"
-        End If
-        If frm = "1" Then
-            fname &= "1"
-        End If
+	' ส่วนตั้งชื่อไฟล์
+        Dim fname As String = ""
+        Select Case frm
+            Case "1" : fname = "1"
+            Case "2" : fname = "1A"
+            Case "3" : fname = "2"
+            Case "4" : fname = "3"
+            Case "7" : fname = "53"
+        End Select
         fname &= "_" & strTaxNo & "_" & CInt(strTaxBranch).ToString("000000") & "_" & CInt(yy) + 543 & "_" & CInt(mm).ToString("00")
         Response.AddHeader("content-disposition", "attachment; filename=PND" & fname & "_00_00.txt")
         Response.Write(sb.ToString())
@@ -321,8 +336,9 @@ End Code
         <div class="col-sm-6">
             @Code
                 @<select name="FormType">
-                    <option value="0" @(IIf(frm = "0", Html.AttributeEncode("selected"), ""))>1</option>
-                    <option value="1" @(IIf(frm = "1", Html.AttributeEncode("selected"), ""))>1ก</option>
+                    <option value="1" @(IIf(frm = "1", Html.AttributeEncode("selected"), ""))>1</option>
+                    <option value="2" @(IIf(frm = "2", Html.AttributeEncode("selected"), ""))>1ก</option>
+                    <option value="3" @(IIf(frm = "3", Html.AttributeEncode("selected"), ""))>2</option>
                     <option value="4" @(IIf(frm = "4", Html.AttributeEncode("selected"), ""))>3</option>
                     <option value="7" @(IIf(frm = "7", Html.AttributeEncode("selected"), ""))>53</option>
                 </select>

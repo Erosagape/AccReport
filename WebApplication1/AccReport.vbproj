@@ -381,6 +381,7 @@
     <Content Include="Views\Home\WHTaxCreate.vbhtml" />
     <Content Include="Views\Form\PayrollSlip.vbhtml" />
     <Content Include="Views\Home\TrialBalance_V2.vbhtml" />
+    <Content Include="Views\Home\PVCreate.vbhtml" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="favicon.ico" />

@@ -279,13 +279,6 @@ declare @@id int=(select isnull(MAX(WarehouseID),0)+1 from Mas_Warehouse);
 insert into Mas_Warehouse(WarehouseID,WarehouseCode,[Name],[Location],[Address],AssetAccCode,IncomeAccCode,ExpenseAccCode)
 select @@id,'{0}','{1}','{2}','{3}','{4}','{5}','{6}';
 end
-else
-begin
-update Mas_Warehouse
-set [Name]='{1}',[Location]='{2}',Address='{3}',
-AssetAccCode='{4}',IncomeAccCode='{5}',ExpenseAccCode='{6}'
-where WarehouseCode='{0}';
-end
 "
         tsql = String.Format(tsql, WarehouseCode, WarehouseName, LocationName, WarehouseAddr, AssetCode, IncomeCode, ExpenseCode)
         msg = obj.ExecuteSQL(tsql)
@@ -312,14 +305,6 @@ declare @@id int=(select isnull(MAX(ProductTypeID),0)+1 FROM Mas_ProductType);
 insert into Mas_ProductType(ProductTypeID,ProductTypeCode,ProductTypeName,WarehouseCode,IsMaterial,IsService,RateVat,RateWht,VatType)
 select @@id,'{0}','{1}','{2}',{3},{4},{5},{6},{7};
 end
-else
-begin
-update Mas_ProductType
-set ProductTypeName='{1}',
-WarehouseCode='{2}',
-IsMaterial={3},IsService={4},RateVat={5},RateWht={6},VatType={7}
-where ProductTypeCode='{0}'
-end
 "
         tsql = String.Format(tsql, ProductTypeCode, ProductTypeName, WarehouseCode, IsMaterial, IsService, VatRate, WhtRate, VatType)
         msg = obj.ExecuteSQL(tsql)
@@ -341,11 +326,16 @@ end
         ProductUnitStock = Request.Form("productUnitStock")
 
         tsql = "
-if not exists(select 1 from Mas_Products where ProductCode='{0}')
+declare @@productcode varchar(50)='{0}';
+if @@productcode=''
+begin
+    set @@productcode=dbo.GetNewProduct(concat('{9}','[yy][MM]###'),GETDATE(),'','');
+end
+if not exists(select 1 from Mas_Products where ProductCode=@@productcode)
 begin
 insert into Mas_Products(ProductCode,ProductName,Brand,[Color],[Size],SizeUnit,Volume,VolumeUnit,UnitStock,ProductTypeCode,
 AssetAccCode,IncomeAccCode,ExpenseAccCode,WarehouseCode)
-select '{0}','{1}','{2}','{3}',{4},'{5}',{6},'{7}','{8}','{9}','{10}','{11}','{12}','{13}';
+select @@productcode,'{1}','{2}','{3}',{4},'{5}',{6},'{7}','{8}','{9}','{10}','{11}','{12}','{13}';
 end
 else
 begin
@@ -360,7 +350,7 @@ AssetAccCode='{10}',
 IncomeAccCode='{11}',
 ExpenseAccCode='{12}',
 WarehouseCode='{13}'
-where ProductCode='{0}'
+where ProductCode=@@productcode
 end
 "
         tsql = String.Format(tsql, ProductCode, ProductName, ProductBrand, ProductColor, ProductSize, ProductSizeUnit,
@@ -412,6 +402,58 @@ end
 End Code
 <div class="container">
     <form action="" method="post">
+        <h4>Inventory Setting</h4>
+        <div class="row">
+            <div class="col-sm-3">
+                <a href="#txtProductTypeCode" data-toggle="modal" data-target="#mdlProductType" onclick="ShowModal('txtProductTypeCode')">Product Type</a>
+                <br />
+                <input type="text" id="txtProductTypeCode" class="form-control" name="productTypeCode" value="@ProductTypeCode" />
+            </div>
+            <div class="col-sm-7">
+                Type Name
+                <br />
+                <input type="text" id="txtProductTypeName" class="form-control" name="productTypeName" value="@ProductTypeName" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                Sales Type<br />
+                <select id="cboIsService" name="isService" class="form-control dropdown">
+                    <option value="1" @(If(IsService = 1, "selected", ""))>Services</option>
+                    <option value="0" @(If(IsService = 0, "selected", ""))>Goods</option>
+                </select>
+            </div>
+            <div class="col-sm-3">
+                Inventory Type<br />
+                <select id="cboIsMaterial" name="isMaterial" class="form-control dropdown">
+                    <option value="1" @(If(IsMaterial = 1, "selected", ""))>Material</option>
+                    <option value="0" @(If(IsMaterial = 0, "selected", ""))>Finished Goods</option>
+                </select>
+            </div>
+            <div class="col-sm-2">
+                VAT
+                <br />
+                @If VatType <> 2 Then
+                    @<select id="cboVatType" name="vatType" class="form-control dropdown">
+                        <option value="1" selected>Exclude</option>
+                        <option value="2">Include</option>
+                    </select>
+                Else
+                    @<select id="cboVatType" name="vatType" class="form-control dropdown">
+                        <option value="1">Exclude</option>
+                        <option value="2" selected>Include</option>
+                    </select>
+                End If
+            </div>
+            <div class="col-sm-2">
+                Rate<br />
+                <input type="number" id="txtVatRate" name="rateVat" value="@VatRate" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                WHT<br />
+                <input type="number" id="txtWhtRate" name="rateWht" value="@WhtRate" class="form-control" />
+            </div>
+        </div>
         <h4>General Setting</h4>
         <input type="hidden" id="txtProductID" name="productID" value="@ProductID" />
         <div class="row">
@@ -466,58 +508,6 @@ End Code
                 <input type="text" id="txtProductUnitStock" class="form-control" name="productUnitStock" value="@ProductUnitStock" />
             </div>
         </div>
-        <h4>Inventory Setting</h4>
-        <div class="row">
-            <div class="col-sm-3">
-                <a href="#txtProductTypeCode" data-toggle="modal" data-target="#mdlProductType" onclick="ShowModal('txtProductTypeCode')">Product Type</a>
-                <br />
-                <input type="text" id="txtProductTypeCode" class="form-control" name="productTypeCode" value="@ProductTypeCode" />
-            </div>
-            <div class="col-sm-7">
-                Type Name
-                <br />
-                <input type="text" id="txtProductTypeName" class="form-control" name="productTypeName" value="@ProductTypeName" />
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-sm-3">
-                Sales Type<br />
-                    <select id="cboIsService" name="isService" class="form-control dropdown">
-                        <option value="1" @(If(IsService = 1, "selected", ""))>Services</option>
-                        <option value="0" @(If(IsService = 0, "selected", ""))>Goods</option>
-                    </select>
-            </div>
-            <div class="col-sm-3">
-                Inventory Type<br />
-                    <select id="cboIsMaterial" name="isMaterial" class="form-control dropdown">
-                        <option value="1" @(If(IsMaterial = 1, "selected", ""))>Material</option>
-                        <option value="0" @(If(IsMaterial = 0, "selected", ""))>Finished Goods</option>
-                    </select>
-            </div>
-            <div class="col-sm-2">
-                VAT
-                <br />
-                @If VatType <> 2 Then
-                    @<select id="cboVatType" name="vatType" class="form-control dropdown">
-                        <option value="1" selected>Exclude</option>
-                        <option value="2">Include</option>
-                    </select>
-                Else
-                    @<select id="cboVatType" name="vatType" class="form-control dropdown">
-                        <option value="1">Exclude</option>
-                        <option value="2" selected>Include</option>
-                    </select>
-                End If
-            </div>
-            <div class="col-sm-2">
-                Rate<br />
-                <input type="number" id="txtVatRate" name="rateVat" value="@VatRate" class="form-control" />
-            </div>
-            <div class="col-sm-2">
-                WHT<br />
-                <input type="number" id="txtWhtRate" name="rateWht" value="@WhtRate" class="form-control" />
-            </div>
-        </div>
         <h4>Store Setting</h4>
         <div class="row">
             <div class="col-sm-3">
@@ -544,7 +534,7 @@ End Code
         <h4>G/L Setup</h4>
         <div class="row">
             <div class="col-sm-4">
-                <a href="#txtAssetCode" data-toggle="modal" data-target="#mdlAccCode" onclick="ShowModal('txtAssetCode')">Asset Code</a>
+                <a href="#txtAssetCode" data-toggle="modal" data-target="#mdlAccCode" onclick="ShowModal('txtAssetCode')">Asset Code(Debit)</a>
                 <br />
                 <input type="text" id="txtAssetCode" name="assetAccCode" class="form-control" value="@AssetCode" />
             </div>
@@ -555,7 +545,7 @@ End Code
         </div>
         <div class="row">
             <div class="col-sm-4">
-                <a href="#txtIncomeCode" data-toggle="modal" data-target="#mdlAccCode" onclick="ShowModal('txtIncomeCode')">Income Code</a>
+                <a href="#txtIncomeCode" data-toggle="modal" data-target="#mdlAccCode" onclick="ShowModal('txtIncomeCode')">Income Code(Credit)</a>
                 <br />
                 <input type="text" id="txtIncomeCode" name="incomeAccCode" class="form-control" value="@IncomeCode" />
             </div>
@@ -566,7 +556,7 @@ End Code
         </div>
         <div class="row">
             <div class="col-sm-4">
-                <a href="#txtExpenseCode" data-toggle="modal" data-target="#mdlAccCode" onclick="ShowModal('txtExpenseCode')">Income Code</a>
+                <a href="#txtExpenseCode" data-toggle="modal" data-target="#mdlAccCode" onclick="ShowModal('txtExpenseCode')">Expense Code(Debit)</a>
                 <br />
                 <input type="text" id="txtExpenseCode" name="expenseAccCode" class="form-control" value="@ExpenseCode" />
             </div>

@@ -20,7 +20,7 @@
     End If
     Dim obj = New AccReport.CUtil(ViewBag.WebIP, dbSource)
     Dim sql = "
-select * from vJournal_All where JournalNo='{0}' order by AccName,ItemNo
+select * from vJournal_All where JournalNo='{0}' order by Debit DESC,AccName,ItemNo
 "
 
     Dim dt = obj.GetDataFromSQL(String.Format(sql, docno))
@@ -92,19 +92,13 @@ End Code
                 Dim accname As String = ""
                 For Each dr As Data.DataRow In dt.Rows
 	        totalDebit += Convert.ToDouble(dr("Debit"))
-        	totalCredit += Convert.ToDouble(dr("Credit"))
-                    If accname <> dr("AccName").ToString() Then
-                        accname = dr("AccName").ToString()
-                        @<tr>
-                               <td colspan="6" style="font-weight:bold;color:darkred">@accname</td>
-                        </tr>
-                    End If
+        	totalCredit += Convert.ToDouble(dr("Credit"))                    
                     @<tr>
                         <td>
                             @dr("AccCode").ToString()
                         </td>
                         <td>
-                            @dr("AccRemark").ToString()
+                            @dr("AccName").ToString() / @dr("AccRemark").ToString()
                         </td>
                         <td>
                             @dr("AccDesc").ToString()
@@ -129,50 +123,17 @@ End Code
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="3"> TOTAL</td>
+		<td colspan="3">
+    			<div style="display:flex; align-items:center;">
+        			<span>TOTAL</span>
+        			<label id="totalText" style="flex:1; text-align:center;"></label>
+    			</div>
+		</td>
                 <td Class="colnum">@totalDebit.ToString("#,###,##0.00")</td>
                 <td Class="colnum">@totalCredit.ToString("#,###,##0.00")</td>
             </tr>
         </tfoot>
-    </table>
-    @<table border="1" style="border-width:thin;border-collapse:collapse;width:100%;">
-        <tr>
-            <td>Description</td>
-            <td>Qty</td>
-            <td>Price</td>
-            <td>Currency</td>
-            <td>Amount</td>
-        </tr>
-        @If dt1.Rows.Count > 0 Then
-            For Each dr As Data.DataRow In dt1.Rows
-                @<tr>
-                    <td>@dr("SalesDescription").ToString</td>
-                    <td>@dr("Qty").ToString @dr("UnitMea").ToString</td>
-                    <td class="colnum">@Convert.ToDouble(dr("Price")).ToString("#,###,#0.00")</td>
-                    <td>@dr("Currency").ToString = @dr("ExchangeRate")</td>
-                    <td class="colnum">@Convert.ToDouble(dr("Amount")).ToString("#,###,#0.00")</td>
-                </tr>
-            Next
-            @<tr>
-                <td colspan="2" rowspan="4"></td>
-                <td colspan="2"> Total Amount</td>
-                <td Class="colnum">@Convert.ToDouble(dt1.Rows(0)("TotalAmount")).ToString("#,###,#0.00")</td>
-            </tr>
-            @<tr>
-                <td colspan="2"> Vat</td>
-                <td Class="colnum">@Convert.ToDouble(dt1.Rows(0)("TotalVat")).ToString("#,###,#0.00")</td>
-            </tr>
-            @<tr>
-                <td colspan="2">With-holding Tax</td>
-                <td Class="colnum">@Convert.ToDouble(dt1.Rows(0)("TotalWht")).ToString("#,###,#0.00")</td>
-            </tr>
-            @<tr>
-                <td colspan="2"> Total Net</td>
-                <td Class="colnum">@Convert.ToDouble(dt1.Rows(0)("TotalNet")).ToString("#,###,#0.00")</td>
-            </tr>
-
-        End If
-    </table>
+    </table>    
     @<table border="1" style="border-width:thin;width:100%;border-collapse:collapse;text-align:center;">
         <tr>
             <td> ผู้จ่ายเงิน / Paid By</td>
@@ -196,3 +157,12 @@ End Code
         </tr>
     </table>
 end if
+
+<script src="~/Scripts/Util.js"></script>
+<script>
+     (function () {
+        var total = @totalDebit.ToString("0.00");
+        var text = CNumThai(total);
+        document.getElementById("totalText").innerText =text;
+     })();
+</script>

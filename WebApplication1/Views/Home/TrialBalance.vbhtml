@@ -205,8 +205,9 @@ End If
                     <th colspan="2"> ยกมา</th>
                     <th colspan="2"> เปลี่ยนแปลง</th>
                     <th colspan="2"> ยกไป</th>
+                    @*
                     <th colspan="2"> งบดุล</th>
-                    <th colspan="2"> งบกำไรขาดทุน</th>
+                    <th colspan="2"> งบกำไรขาดทุน</th>*@
                 </tr>
                 <tr>
                     <th>เดบิค</th>
@@ -215,10 +216,10 @@ End If
                     <th>เครดิต</th>
                     <th>เดบิค</th>
                     <th>เครดิต</th>
-                    <th>เดบิค</th>
+                    @*<th>เดบิค</th>
                     <th>เครดิต</th>
                     <th>เดบิค</th>
-                    <th>เครดิต</th>
+                    <th>เครดิต</th>*@
                 </tr>
             </thead>
         Else
@@ -229,8 +230,8 @@ End If
                     <th colspan="2"> Previous</th>
                     <th colspan="2"> Change</th>
                     <th colspan="2"> Forward</th>
-                    <th colspan="2"> Balance Sheet</th>
-                    <th colspan="2"> Profit Loss</th>
+                    @*<th colspan="2"> Balance Sheet</th>
+                    <th colspan="2"> Profit Loss</th>*@
                 </tr>
                 <tr>
                     <th>Debit</th>
@@ -239,10 +240,11 @@ End If
                     <th>Credit</th>
                     <th>Debit</th>
                     <th>Credit</th>
+                    @*
                     <th>Debit</th>
                     <th>Credit</th>
                     <th>Debit</th>
-                    <th>Credit</th>
+                    <th>Credit</th>*@
                 </tr>
             </thead>
 
@@ -265,6 +267,7 @@ End If
                         <td style="text-align:right;">@Convert.ToDouble(dr("Cr")).ToString("#,##0.00")</td>
                         <td style="text-align:right;">@Convert.ToDouble(dr("NextDr")).ToString("#,##0.00")</td>
                         <td style="text-align:right;">@Convert.ToDouble(dr("NextCr")).ToString("#,##0.00")</td>
+            @*
                         @If dr("AccCode").ToString().Substring(0, 1) = "4" Or dr("AccCode").ToString().Substring(0, 1) = "5" Then
                             @<td style="text-align:right;"></td>
                             @<td style="text-align:right;"></td>
@@ -280,6 +283,7 @@ End If
                             sumBSDebit += obj.GetDouble(dr("NextDr"))
                             sumBSCredit += obj.GetDouble(dr("NextCr"))
                         End If
+                *@
                     </tr>
                 End If
             Next
@@ -293,10 +297,10 @@ End If
                 <td style="text-align:right;">@sumCredit.ToString("#,##0.00")</td>
                 <td style="text-align:right;">@sumNDebit.ToString("#,##0.00")</td>
                 <td style="text-align:right;">@sumNCredit.ToString("#,##0.00")</td>
-                <td style="text-align:right;">@sumBSDebit.ToString("#,##0.00")</td>
+                @**<td style="text-align:right;">@sumBSDebit.ToString("#,##0.00")</td>
                 <td style="text-align:right;">@sumBSCredit.ToString("#,##0.00")</td>
                 <td style="text-align:right;">@sumPLDebit.ToString("#,##0.00")</td>
-                <td style="text-align:right;">@sumPLCredit.ToString("#,##0.00")</td>
+                <td style="text-align:right;">@sumPLCredit.ToString("#,##0.00")</td>*@
             </tr>
             <tr>
                 <td colspan="2">PROFIT(LOSS) / กำไร(ขาดทุน)</td>
@@ -306,6 +310,7 @@ End If
                 <td style="text-align:right;"></td>
                 <td style="text-align:right;"></td>
                 <td style="text-align:right;"></td>
+                @*
                 @If sumBSDebit > sumBSCredit Then
                     @<td style="text-align:right;"></td>
                     @<td style="text-align:right;">@Convert.ToDouble(sumBSDebit - sumBSCredit).ToString("#,##0.00")</td>
@@ -320,6 +325,7 @@ End If
                     @<td style="text-align:right;">@Convert.ToDouble(sumPLCredit - sumPLDebit).ToString("#,##0.00")</td>
                     @<td style="text-align:right;"></td>
                 End If
+                *@
             </tr>
         </tfoot>
     </table>

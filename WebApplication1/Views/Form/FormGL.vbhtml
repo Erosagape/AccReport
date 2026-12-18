@@ -20,7 +20,7 @@
     End If
     Dim obj = New AccReport.CUtil(ViewBag.WebIP, dbSource)
     Dim sql = "
-select * from vJournal_All where JournalNo='{0}' order by AccDesc,AccCode,ItemNo
+select * from vJournal_All where JournalNo='{0}' order by Debit DESC,AccName,ItemNo
 "
 
     Dim dt = obj.GetDataFromSQL(String.Format(sql, docno))
@@ -64,9 +64,9 @@ End Code
     @<table border="1" style="border-width:thin;border-collapse:collapse;width:100%;">
         <thead>
             <tr>
+                <th>Seq</th>
                 <th>Account Code</th>
                 <th>Account Name</th>
-                <th>Detail</th>
                 <th>Debit</th>
                 <th>Credit</th>
             </tr>
@@ -76,24 +76,16 @@ End Code
                 For Each dr As Data.DataRow In dt.Rows
                     irow += 1
                     totalDebit += Convert.ToDouble(dr("Debit"))
-                    totalCredit += Convert.ToDouble(dr("Credit"))
-                    If chk <> dr("AccDesc") Then
-                        @<tr>
-                            <td colspan="5" style="font-weight:bold;">
-                                @dr("AccDesc").ToString()
-                            </td>                         
-                        </tr>
-                        chk = dr("AccDesc")
-                    End If
+                    totalCredit += Convert.ToDouble(dr("Credit"))                    
                     @<tr>
                         <td>
                             @irow
                         </td>
                         <td>
-                            @dr("AccCode").ToString() / @dr("AccName").ToString()
+                            @dr("AccCode").ToString()
                         </td>
                         <td>
-                            @dr("AccRemark").ToString()
+                            @dr("AccName").ToString() / @dr("AccRemark").ToString()
                         </td>
                         <td class="colnum">
                             @Convert.ToDouble(dr("Debit")).ToString("#,###,##0.00")
@@ -116,7 +108,12 @@ End Code
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="3"> TOTAL</td>
+		<td colspan="3">
+    			<div style="display:flex; align-items:center;">
+        			<span>TOTAL</span>
+        			<label id="totalText" style="flex:1; text-align:center;"></label>
+    			</div>
+		</td>
                 <td Class="colnum">@totalDebit.ToString("#,###,##0.00")</td>
                 <td Class="colnum">@totalCredit.ToString("#,###,##0.00")</td>
             </tr>
@@ -145,3 +142,12 @@ End Code
         </tr>
     </table>
 End If
+
+<script src="~/Scripts/Util.js"></script>
+<script>
+     (function () {
+        var total = @totalDebit.ToString("0.00");
+        var text = CNumThai(total);
+        document.getElementById("totalText").innerText =text;
+     })();
+</script>

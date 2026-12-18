@@ -32,13 +32,28 @@
         If sqlW <> "" Then sqlW &= " AND "
         sqlW &= String.Format(" AssetAccCode like '{0}%'", accode)
     End If
+    Dim typ As String = ""
+    Dim formName As String = ""
+    If Not Request.QueryString("Type") Is Nothing Then
+        typ = Request.QueryString("Type")
+        Select Case typ
+            Case "P"
+                formName = "Products Onhand"
+                If sqlW <> "" Then sqlW &= " AND "
+                sqlW &= " AssetAccMainCode=dbo.GetAccConfig('GL_CONFIG','FinishGoods')"
+            Case "A"
+                formName = "Assets Onhand"
+                If sqlW <> "" Then sqlW &= " AND "
+                sqlW &= " AssetAccMainCode=dbo.GetAccConfig('GL_CONFIG','FixAsset')"
+        End Select
+    End If
     Dim sql = "select * from vStock_Onhand "
     If sqlW <> "" Then
         sql &= " WHERE " & sqlW
     End If
     sql &= " ORDER BY StockProductCode"
 End Code
-<h2>Stock Onhand</h2>
+<h2>@formName</h2>
 <div id="mdlProduct" class="modal" role="dialog">
     <div class="modal-content">
         <div class="modal-header">
@@ -104,6 +119,7 @@ End Code
         If dt.Rows.Count > 0 Then
             Dim sumQty As Double = 0
             Dim sumAmount As Double = 0
+            Dim sumDepre As Double = 0
             @<table border="1" class="table table-bordered">
                 <thead>
                     <tr>
@@ -113,12 +129,14 @@ End Code
                         <th>Qty</th>
                         <th>Price</th>
                         <th>Amount</th>
+                        <th>Depreciation</th>
                     </tr>
                 </thead>
                 <tbody>
                     @For Each dr As Data.DataRow In dt.Rows
                         sumQty += dr("SumQty")
                         sumAmount += dr("SumAmount")
+                        sumDepre += dr("DepreTotal")
                         @<tr>
                             <td>
                                 <a href="?Form=StockCard&DB=@dbname&SRC=@dbSource&Code=@dr("StockProductCode")&WH=@dr("WarehouseCode")">
@@ -140,11 +158,15 @@ End Code
                             <td class="text-right">
                                 @obj.GetDouble(dr("SumAmount")).ToString("#,##0.00")
                             </td>
+                            <td class="text-right">
+                                @obj.GetDouble(dr("DepreTotal")).ToString("#,##0.00")
+                            </td>
                         </tr>
                     Next
                     <tr>
                         <td colspan="5">TOTAL</td>
-                        <td>@sumAmount.ToString("#,##0.00")</td>
+                        <td class="text-right">@sumAmount.ToString("#,##0.00")</td>
+                        <td class="text-right">@sumDepre.ToString("#,##0.00")</td>
                     </tr>
                 </tbody>
             </table>

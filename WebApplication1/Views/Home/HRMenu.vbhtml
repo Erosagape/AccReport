@@ -40,6 +40,11 @@ End Code
         </div>
         <div class="row">
             <div class="col-sm-12">
+                <a href="?Form=PayrollConfig&SRC=@dbSource&DB=@dbname">Salary Rate / กำหนดอัตราเงินเดือน </a>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
                 <b>Employee Data / ข้อมูลพนักงาน</b>
             </div>
         </div>
@@ -55,7 +60,7 @@ End Code
         </div>
         <div class="row">
             <div class="col-sm-12">
-                <a href="?Form=PayrollConfig&SRC=@dbSource&DB=@dbname">Salary Rate / กำหนดอัตราเงินเดือน </a>
+                <a href="?Form=HREmployment&SRC=@dbSource&DB=@dbname">Employee Position / กำหนดตำแหน่งพนักงาน</a>
             </div>
         </div>
         <div class="row">

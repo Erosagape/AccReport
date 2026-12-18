@@ -8,7 +8,7 @@
     End Sub
     Function SetLogin(userId As String, ipAddress As String, custID As String, sessionId As String, Optional minexpire As Integer = 60) As Boolean
         If SetSession(userId) <> sessionId Then
-            Dim obj As New CUtil(".", "weblicense")
+            Dim obj As New CUtil(ViewBag.WebIP, "weblicense")
             Dim sql As String = "
 IF NOT EXISTS(select 1 from TWTWebLogin WHERE CustID='{0}' And AppID='{1}' And UserLogIN='{2}')
 BEGIN
@@ -35,7 +35,7 @@ END
         Return True
     End Function
     Function SetSession(userid As String) As String
-        Dim obj As New CUtil(".", "weblicense")
+        Dim obj As New CUtil(ViewBag.WebIP, "weblicense")
         Dim dt As Data.DataTable = obj.GetDataFromSQL(String.Format("SELECT * FROM TWTWebLogin WHERE UserLogIN='{0}' AND ExpireDateTime>GETDATE()", userid))
         If obj.Message = "" And dt.Rows.Count > 0 Then
             ViewBag.User = dt.Rows(0)("UserLogIN")

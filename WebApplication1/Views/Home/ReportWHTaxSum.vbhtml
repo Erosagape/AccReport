@@ -47,19 +47,19 @@ sum(TotalPayTax) as TotalPayTax,
 FormTypeName,TaxLawName
 FROM (
   select *, 
-  (case when FormType=4 then 'ภงด3' else
-  (case when FormType=7 then 'ภงด53' else 
-  (case when FormType=1 then 'ภงด1ก' else
-  (case when FormType=2 then 'ภงด1กพิเศษ' else
-  (case when FormType=3 then 'ภงด2' else
-  (case when FormType=5 then 'ภงด2ก' else
-  (case when FormType=6 then 'ภงด3ก' else 'รหัสผิดพลาด'
-  end)  end)  end)  end)  end)  end)  end) as FormTypeName,
-  (case when TaxLawNo=1 then '3เตรส' else 
-  (case when TaxLawNo=2 then '65จัดวา' else 
-  (case when TaxLawNo=3 then '69ทวิ' else 
-  (case when TaxLawNo=4 then '48ทวิ' else 
-  (case when TaxLawNo=5 then '50ทวิ' else 'รหัสผิดพลาด' 
+  (case when FormType=4 then 'PND3' else
+  (case when FormType=7 then 'PND53' else 
+  (case when FormType=1 then 'PND1A' else
+  (case when FormType=2 then 'PND1AS' else
+  (case when FormType=3 then 'PND2' else
+  (case when FormType=5 then 'PND2A' else
+  (case when FormType=6 then 'PND3A' else 'N/A'
+  end)  end)  end)  end)  end)  end) end) as FormTypeName,
+  (case when TaxLawNo=1 then '3' else 
+  (case when TaxLawNo=2 then '65' else 
+  (case when TaxLawNo=3 then '69' else 
+  (case when TaxLawNo=4 then '48' else 
+  (case when TaxLawNo=5 then '50' else 'N/A' 
   end)  end)  end)  end)  end) as TaxLawName
   from Acc_WHTax
 ) a"

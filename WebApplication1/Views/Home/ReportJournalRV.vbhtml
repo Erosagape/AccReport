@@ -73,8 +73,25 @@ End Code
         padding-left: 2px;
     }
 </style>
-<div id="reportArea">
-    <h2>Report Journal - Receive (สมุดรายวันรับ)</h2>
+<div id="reportArea">    
+    <h2 onclick="ShowCliteria()"><u>Report Journal - Receive (สมุดรายวันรับ)</u></h2>
+    <b>Date From : @Convert.ToDateTime(dateFrom).ToString("dd/MM/yyyy") To : @Convert.ToDateTime(dateTo).ToString("dd/MM/yyyy")</b>
+    <div class="container-fluid" id="dvCliteria" style="display:none">
+        <div class="row">
+            <div class="col-sm-2">
+                Date From:<br />
+                <input type="date" id="txtDateFrom" value="@dateFrom.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                Date To:<br />
+                <input type="date" id="txtDateTo" value="@dateTo.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                <br />
+                <input type="button" id="btnSubmit" value="Print" onclick="PrintData()" class="btn btn-success" />
+            </div>
+        </div>
+    </div>
     @If dt.Rows.Count > 0 Then
         Dim desc As String = ""
         Dim sum1 As Decimal = 0
@@ -110,9 +127,9 @@ End Code
                         <td>@r("AccDesc") @r("AccRemark")</td>
                         <td>@Convert.ToDateTime(r("EffectiveDate")).ToString("dd/MM/yyyy")</td>
                         @if r("AccCode").ToString().Equals(vatcodeundue) Or r("AccCode").ToString().Equals(vatcodedue) Then
-                            @<td></td>                            
+                            @<td></td>
                             @<td style="text-align:right">@String.Format("{0:n2}", r("Credit"))</td>
-                            @<td></td>                            
+                            @<td></td>
                             @<td></td>
                             sum2 += Convert.ToDecimal(r("Credit"))
                         Else
@@ -127,7 +144,7 @@ End Code
                                 @<td style="text-align:right">@String.Format("{0:n2}", r("Credit"))</td>
                                 @<td></td>
                                 sum3 += Convert.ToDecimal(r("Debit"))
-                                @<td style="text-align:right">@String.Format("{0:n2}", r("Debit"))</td>                            
+                                @<td style="text-align:right">@String.Format("{0:n2}", r("Debit"))</td>
                                 @<td></td>
                             End If
                         End If
@@ -146,5 +163,19 @@ End Code
         @<h4>No data found.</h4>
     End If
 </div>
-
-
+<script type="text/javascript">
+    function PrintData() {
+        var dateFrom = document.getElementById("txtDateFrom").value;
+        var dateTo = document.getElementById("txtDateTo").value;
+        var url = "?Form=ReportJournalRV&DB=@dbname&SRC=@dbSource&DateFrom=" + dateFrom + "&DateTo=" + dateTo;
+        window.location.href = url;
+    }
+    function ShowCliteria() {
+        var dv = document.getElementById("dvCliteria");
+        if (dv.style.display === "none") {
+            dv.style.display = "block";
+        } else {
+            dv.style.display = "none";
+        }
+    }
+</script>

@@ -51,10 +51,26 @@ End Code
         padding-left: 2px;
     }
 </style>
-<div id="reportArea">
-    <h2>Sales Invoice Aging Report</h2>
-    <h4>Customer Code: @custCode</h4>
-    <h4>Date From : @Convert.ToDateTime(dateFrom).ToString("dd/MM/yyyy") To : @Convert.ToDateTime(dateTo).ToString("dd/MM/yyyy")</h4>
+<div id="reportArea">    
+    <h2 onclick="ShowCliteria()"><u>Sales Invoice Aging Report</u></h2>
+    <b>Customer Code: @custCode</b>
+    <b>Date From : @Convert.ToDateTime(dateFrom).ToString("dd/MM/yyyy") To : @Convert.ToDateTime(dateTo).ToString("dd/MM/yyyy")</b>
+    <div class="container-fluid" id="dvCliteria" style="display:none">
+        <div class="row">
+            <div class="col-sm-2">
+                Date From:<br />
+                <input type="date" id="txtDateFrom" value="@dateFrom.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                Date To:<br />
+                <input type="date" id="txtDateTo" value="@dateTo.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-sm-2">
+                <br />
+                <input type="button" id="btnSubmit" value="Print" onclick="PrintData()" class="btn btn-success" />
+            </div>
+        </div>
+    </div>
     <table>
         <thead>
             <tr>
@@ -104,5 +120,19 @@ End Code
         </tbody>
     </table>
 </div>
-
-
+<script type="text/javascript">
+    function PrintData() {
+        var dateFrom = document.getElementById("txtDateFrom").value;
+        var dateTo = document.getElementById("txtDateTo").value;
+        var url = "?Form=ReportAgingAR&DB=@dbname&SRC=@dbSource&DateFrom=" + dateFrom + "&DateTo=" + dateTo;
+        window.location.href = url;
+    }
+    function ShowCliteria() {
+        var dv = document.getElementById("dvCliteria");
+        if (dv.style.display === "none") {
+            dv.style.display = "block";
+        } else {
+            dv.style.display = "none";
+        }
+    }
+</script>
