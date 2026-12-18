@@ -9,6 +9,7 @@
         dbname = Request.QueryString("DB").ToString()
     End If
     Dim msg As String = ""
+    Dim dt As New Data.DataTable
     Dim obj = New AccReport.CUtil(ViewBag.WebIP, dbSource)
     Dim bConn = obj.IsConnect()
     If Not Request.Form("submit") Is Nothing Then
@@ -32,6 +33,8 @@ EXEC [dbo].[Insert_QuickBuyService]
 ,'{15}'
 ,{16}
 ,{17}
+,'{18}'
+,'{19}'
 "
         sql = String.Format(sql,
             ViewBag.User,
@@ -51,123 +54,192 @@ EXEC [dbo].[Insert_QuickBuyService]
             Request.Form("taxpnd"),
             Request.Form("lawno"),
             Request.Form("inctype"),
-            Request.Form("taxtype")
+            Request.Form("taxtype"),
+            Request.Form("acc1"),
+            Request.Form("acc2")
         )
-        msg = obj.ExecuteSQL(sql)
-        If msg = "OK" Then
-            msg = "Create Voucher Successfully"
+        dt = obj.GetDataFromSQL(sql)
+        msg = obj.Message
+        If msg = "" Then
+            msg = "Create Voucher [" & dt.Rows(0)(0) & "] Successfully"
         End If
     End If
 End Code
 <h2>Payment Voucher Create / สร้างใบสำคัญจ่ายแบบด่วน</h2>
+<div class="modal fade" id="mdlSelect">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                Select Account Code
+            </div>
+            <div class="modal-body">
+                <table class="table table-responsive" border="1">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Code</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @Code
+                            dt = obj.GetDataFromSQL("SELECT * FROM Mas_AccCode")
+                            If dt.Rows.Count > 1 Then
+                                For Each dr As Data.DataRow In dt.Rows
+                                    @<tr>
+                                        <td>
+                                            <input type="button" class="btn btn-warning" onclick="SetData('@dr("AccCode").ToString()')" value="Select" data-dismiss="modal" />
+                                        </td>
+                                        <td>
+                                            @dr("AccCode").ToString()
+                                        </td>
+                                        <td>
+                                            @dr("AccName").ToString()
+                                        </td>
+                                    </tr>
+                                Next
+                            End If
+                        End Code
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <input class="btn btn-danger" value="X" data-dismiss="modal" />
+            </div>
+        </div>
+    </div>
+</div>
 <form action="" method="post">
     <input type="hidden" name="userid" value="@ViewBag.User" />
     <div class="row">
         <div class="col-sm-6">
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     วันที่ / Date
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="date" name="docdate" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     วัตถุประสงค์ / Description
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="jvnote" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
+                    <a href="#" data-toggle="modal" data-target="#mdlSelect" onclick="SetRowReturn(1)">Debit</a>
+                </div>
+                <div class="col-sm-8">
+                    <input type="text" name="acc1" class="form-control" id="acc1" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <a href="#" data-toggle="modal" data-target="#mdlSelect" onclick="SetRowReturn(2)">Credit</a>
+                </div>
+                <div class="col-sm-8">
+                    <input type="text" name="acc2" class="form-control" id="acc2" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
                     ค่าใช้จ่าย / Expense Name
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="pjname" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     หน่วยบริการ / Service Unit
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="unit" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     ราคา / Unit Price
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="number" name="price" class="form-control" inputmode="decimal" step="any" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     สกุลเงิน / Currency
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="curr" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     อัตราแลกเปลี่ยน / Rate
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="number" name="rate" class="form-control" inputmode="decimal" step="any" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     อัตราภาษีมูลค่าเพิ่ม / VAT Rate
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="number" name="vatrate" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     อัตราภาษีหัก ณ ที่จ่าย / WHT Rate
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="number" name="whtrate" class="form-control" />
                 </div>
             </div>
         </div>
         <div class="col-sm-6">
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     เลขผู้เสียภาษี / Tax-Reference
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="taxno" class="form-control" />
-                    สาขา / branch <input type="text" name="taxbranch" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
+                    สาขา / branch
+                </div>
+                <div class="col-sm-8">
+                    <input type="text" name="taxbranch" class="form-control" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
                     ชื่อผู้เสียภาษี / Name
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="taxname" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     ที่อยู่ / Address
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <input type="text" name="taxfulladdress" class="form-control" />
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     ภ.ง.ด
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <select id="txtFormType" name="taxpnd" class="form-control dropdown">
                         <option value="1">
                             ภ.ง.ด. 1
@@ -185,10 +257,10 @@ End Code
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     ประเภทเงินได้
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <select id="txtIncType" name="inctype" class="form-control dropdown">
                         <option value="1">
                             1.เงินเดือน ค่าจ้าง เบี้ยเลี้ยง โบนัส ฯลฯ ตามมาตรา 40(1)
@@ -236,10 +308,10 @@ End Code
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     มาตรา
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <select name="lawno" class="form-control dropdown">
                         <option value="01" selected>3 เตรส</option>
                         <option value="02">65 จัดวา</option>
@@ -250,10 +322,10 @@ End Code
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-2">
+                <div class="col-sm-4">
                     ประเภทการหัก
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-8">
                     <select name="taxtype" class="form-control dropdown">
                         <option value="1">หัก ณ ที่จ่าย</option>
                         <option value="2">ออกภาษีให้ตลอดไป</option>
@@ -271,5 +343,12 @@ End Code
     var msg = '@msg';
     if (msg !== '') {
         alert(msg);
+    }
+    var rowid = 0;
+    function SetRowReturn(id) {
+        rowid = id;
+    }
+    function SetData(code) {        
+        document.getElementById("acc" + rowid).value = code;
     }
 </script>
